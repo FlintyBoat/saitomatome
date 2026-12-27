@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>FlintyBoat ゲームポータル | 数独・チェス・将棋</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: "Inter", "Noto Sans JP", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .game-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .game-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .shogi-badge {
+      clip-path: polygon(50% 4%, 88% 20%, 96% 96%, 4% 96%, 12% 20%);
+      padding-top: 4px;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
+  <!-- ヘッダー -->
+  <header id="portal-header" class="w-full border-b border-slate-800/80 bg-slate-950/80 backdrop-blur sticky top-0 z-20">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-slate-950 font-black text-lg shadow-lg shrink-0">
+          F
+        </div>
+        <div class="min-w-0">
+          <h1 id="header-title" class="text-base sm:text-lg font-extrabold tracking-tight text-white truncate">FlintyBoat Games</h1>
+          <p id="header-sub" class="text-xs text-slate-400 truncate">作成したブラウザゲームまとめ</p>
+        </div>
+      </div>
+
+      <button
+        id="btn-toggle-theme"
+        type="button"
+        class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-200 transition cursor-pointer flex items-center gap-1.5 shrink-0"
+      >
+        <span id="theme-icon" aria-hidden="true">🌙</span>
+        <span id="theme-label">ナイト</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-10">
+    <!-- ヒーローセクション -->
+    <section class="text-center space-y-3 max-w-2xl mx-auto">
+      <span id="hero-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-400/30">
+        🎮 ブラウザですぐ遊べるゲーム集
+      </span>
+      <h2 id="hero-title" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
+        ゲームポータル
+      </h2>
+      <p id="hero-desc" class="text-sm sm:text-base text-slate-400 leading-relaxed">
+        これまでに作成した「数独」「チェス」「将棋」をまとめました。<br class="hidden sm:inline" />
+        インストール不要・スマホやPCからそのまま遊べます。
+      </p>
+    </section>
+
+    <!-- ゲームカード一覧 -->
+    <section aria-label="公開中のゲーム一覧">
+      <div id="games-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6"></div>
+    </section>
+
+    <!-- 使い方・カスタマイズ案内（URL設定メモ） -->
+    <section id="setup-note" class="rounded-3xl border border-slate-800 bg-slate-900/70 p-5 sm:p-6 space-y-2.5">
+      <h3 id="note-title" class="text-sm font-bold text-amber-300 flex items-center gap-2">
+        <span>⚙️</span>
+        <span>公開するときのリンク設定メモ</span>
+      </h3>
+      <p id="note-text" class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+        このファイルの <code>&lt;script&gt;</code> 内にある <code>GAMES</code> の <code>url</code> を、ご自身の GitHub Pages のURL（例：<code>https://ユーザー名.github.io/リポジトリ名/</code>）に書き換えると、各ゲームページへ直接ジャンプできるようになります。
+      </p>
+    </section>
+  </main>
+
+  <!-- フッター -->
+  <footer id="portal-footer" class="w-full border-t border-slate-800/80 py-6 text-center">
+    <p id="footer-text" class="text-xs text-slate-500">
+      Created by <span class="font-semibold text-slate-300">FlintyBoat</span> · Hosted on GitHub Pages
+    </p>
+  </footer>
+
+  <script>
+    // ★ 公開するときは、各ゲームの url を自分の GitHub Pages URL に書き換えてね
+    const GAMES = [
+      {
+        id: 'sudoku',
+        title: '数独',
+        subtitle: '9×9 ナンプレパズル',
+        description: 'スキマ時間に頭をスッキリさせられる数独サイト。スマホのホーム画面に追加してアプリ感覚でも遊べます。',
+        url: 'https://あなたのユーザー名.github.io/sudoku/',
+        iconSvg: `<svg viewBox="0 0 100 100" class="w-14 h-14 rounded-2xl shadow-lg shrink-0" aria-hidden="true">
+          <rect width="100" height="100" rx="22" fill="#2574f5"/>
+          <rect x="11" y="11" width="23" height="23" rx="6" fill="#ffffff"/>
+          <rect x="38.5" y="11" width="23" height="23" rx="6" fill="#ffffff"/>
+          <rect x="66" y="11" width="23" height="23" rx="6" fill="#ffffff"/>
+          <rect x="11" y="38.5" width="23" height="23" rx="6" fill="#ffffff"/>
+          <rect x="38.5" y="38.5" width="23" height="23" rx="6" fill="#ffffff"/>
+          <rect x="66" y="38.5" width="23" height="23" rx="6" fill="#ffffff"/>
+          <rect x="11" y="66" width="23" height="23" rx="6" fill="#ffffff"/>
+          <rect x="38.5" y="66" width="23" height="23" rx="6" fill="#ffffff"/>
+          <rect x="66" y="66" width="23" height="23" rx="6" fill="#ffffff"/>
+        </svg>`,
+        accentNight: 'from-sky-500/20 to-cyan-500/10 border-sky-400/35 hover:border-sky-400',
+        accentLight: 'from-sky-50 to-cyan-50 border-sky-200 hover:border-sky-400',
+        btnClass: 'bg-sky-500 hover:bg-sky-400 text-slate-950',
+        tags: ['パズル', '1人用', 'PWA対応']
+      },
+      {
+        id: 'chess',
+        title: 'チェス',
+        subtitle: '2人対戦 / AI 4段階対戦',
+        description: '初級〜超上級までのAI対戦と2人対戦に対応。ルール図解やミニマックス法による最適解ヒントも搭載しています。',
+        url: 'https://あなたのユーザー名.github.io/chess/',
+        iconSvg: `<svg viewBox="0 0 100 100" class="w-14 h-14 rounded-2xl shadow-lg shrink-0" aria-hidden="true">
+          <defs>
+            <linearGradient id="chessBg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#0b1530"/>
+              <stop offset="100%" stop-color="#172c69"/>
+            </linearGradient>
+          </defs>
+          <rect width="100" height="100" rx="22" fill="url(#chessBg)"/>
+          <rect x="6" y="6" width="88" height="88" rx="17" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+          <g fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M50 23v8M47 26h6"/>
+            <path d="M35 53c-7-9-3-20 5-18 5 1 8 7 10 17 2-10 5-16 10-17 8-2 12 9 5 18"/>
+            <path d="M50 31c-5 6-5 14 0 21 5-7 5-15 0-21z"/>
+            <path d="M34 53h32l-1 13H35z"/>
+            <path d="M34.5 57.5h31M35 62h30"/>
+          </g>
+        </svg>`,
+        accentNight: 'from-amber-500/20 to-orange-500/10 border-amber-400/35 hover:border-amber-400',
+        accentLight: 'from-amber-50 to-orange-50 border-amber-200 hover:border-amber-400',
+        btnClass: 'bg-amber-500 hover:bg-amber-400 text-slate-950',
+        tags: ['ボードゲーム', '2人 / AI', 'ヒント付き']
+      },
+      {
+        id: 'shogi',
+        title: '将棋',
+        subtitle: '2人対戦 / AI 4段階対戦',
+        description: '持ち駒・成り・二歩禁止・打ち歩詰め禁止などの本格ルールに対応。ルール図解や最適解ヒント付きで楽しめます。',
+        url: 'https://あなたのユーザー名.github.io/shogi/',
+        iconSvg: `<svg viewBox="0 0 100 100" class="w-14 h-14 rounded-2xl shadow-lg shrink-0" aria-hidden="true">
+          <defs>
+            <linearGradient id="shogiPiece" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#f7ebd2"/>
+              <stop offset="100%" stop-color="#e5c891"/>
+            </linearGradient>
+          </defs>
+          <rect width="100" height="100" rx="22" fill="#101829"/>
+          <rect x="6" y="6" width="88" height="88" rx="17" fill="none" stroke="#d97706" stroke-width="2.5"/>
+          <polygon points="50,14 76,28 82,84 18,84 24,28" fill="url(#shogiPiece)" stroke="#9a3412" stroke-width="2" stroke-linejoin="round"/>
+          <text x="50" y="63" text-anchor="middle" font-family="'Noto Serif JP', 'Yu Mincho', serif" font-weight="900" font-size="38" fill="#1c1917">王</text>
+        </svg>`,
+        accentNight: 'from-rose-500/20 to-amber-500/10 border-rose-400/35 hover:border-rose-400',
+        accentLight: 'from-rose-50 to-amber-50 border-rose-200 hover:border-rose-400',
+        btnClass: 'bg-rose-500 hover:bg-rose-400 text-white',
+        tags: ['ボードゲーム', '2人 / AI', 'ヒント付き']
+      }
+    ];
+
+    let currentTheme = 'night';
+
+    try {
+      const saved = localStorage.getItem('flintyboat_portal_theme');
+      if (saved === 'light' || saved === 'night') currentTheme = saved;
+    } catch (_) {}
+
+    function renderGames() {
+      const grid = document.getElementById('games-grid');
+      const isNight = currentTheme === 'night';
+      grid.innerHTML = '';
+
+      GAMES.forEach(game => {
+        const card = document.createElement('article');
+        const accent = isNight ? game.accentNight : game.accentLight;
+        card.className = `game-card rounded-3xl border bg-gradient-to-br ${accent} ${
+          isNight ? 'bg-slate-900/80 shadow-xl' : 'bg-white shadow-md hover:shadow-lg'
+        } p-6 flex flex-col justify-between gap-5`;
+
+        const tagsHtml = game.tags
+          .map(tag => `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
+            isNight
+              ? 'bg-slate-950/60 text-slate-300 border border-slate-700/80'
+              : 'bg-white/90 text-slate-700 border border-slate-200'
+          }">${tag}</span>`)
+          .join('');
+
+        const iconShape = game.iconType === 'shogi' ? 'shogi-badge w-12 h-14' : 'rounded-2xl w-14 h-14';
+
+        card.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              ${game.iconSvg}
+              <div class="flex flex-wrap justify-end gap-1.5">
+                ${tagsHtml}
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <h3 class="text-xl font-extrabold tracking-tight ${isNight ? 'text-white' : 'text-slate-900'}">${game.title}</h3>
+              <p class="text-xs font-bold ${isNight ? 'text-slate-300' : 'text-slate-600'}">${game.subtitle}</p>
+              <p class="text-sm leading-relaxed pt-1 ${isNight ? 'text-slate-400' : 'text-slate-600'}">${game.description}</p>
+            </div>
+          </div>
+
+          <a
+            href="${game.url}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="w-full py-3 px-4 rounded-2xl text-sm font-bold text-center transition shadow-md ${game.btnClass}"
+          >
+            あそぶ →
+          </a>
+        `;
+
+        grid.appendChild(card);
+      });
+    }
+
+    function applyTheme() {
+      const isNight = currentTheme === 'night';
+
+      document.body.className = isNight
+        ? 'min-h-screen bg-slate-950 text-slate-100 flex flex-col'
+        : 'min-h-screen bg-stone-100 text-slate-900 flex flex-col';
+
+      document.getElementById('portal-header').className = isNight
+        ? 'w-full border-b border-slate-800/80 bg-slate-950/80 backdrop-blur sticky top-0 z-20'
+        : 'w-full border-b border-stone-200 bg-white/85 backdrop-blur sticky top-0 z-20';
+
+      document.getElementById('header-title').className = isNight
+        ? 'text-base sm:text-lg font-extrabold tracking-tight text-white truncate'
+        : 'text-base sm:text-lg font-extrabold tracking-tight text-slate-900 truncate';
+
+      document.getElementById('header-sub').className = isNight
+        ? 'text-xs text-slate-400 truncate'
+        : 'text-xs text-slate-500 truncate';
+
+      document.getElementById('btn-toggle-theme').className = isNight
+        ? 'px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-200 transition cursor-pointer flex items-center gap-1.5 shrink-0'
+        : 'px-3.5 py-2 rounded-xl text-xs font-semibold border border-stone-300 bg-stone-100 hover:bg-stone-200 text-slate-800 transition cursor-pointer flex items-center gap-1.5 shrink-0';
+
+      document.getElementById('theme-icon').textContent = isNight ? '🌙' : '☀️';
+      document.getElementById('theme-label').textContent = isNight ? 'ナイト' : 'ライト';
+
+      document.getElementById('hero-title').className = isNight
+        ? 'text-3xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight'
+        : 'text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 leading-tight';
+
+      document.getElementById('hero-desc').className = isNight
+        ? 'text-sm sm:text-base text-slate-400 leading-relaxed'
+        : 'text-sm sm:text-base text-slate-600 leading-relaxed';
+
+      document.getElementById('setup-note').className = isNight
+        ? 'rounded-3xl border border-slate-800 bg-slate-900/70 p-5 sm:p-6 space-y-2.5'
+        : 'rounded-3xl border border-amber-200 bg-amber-50/70 p-5 sm:p-6 space-y-2.5';
+
+      document.getElementById('note-title').className = isNight
+        ? 'text-sm font-bold text-amber-300 flex items-center gap-2'
+        : 'text-sm font-bold text-amber-800 flex items-center gap-2';
+
+      document.getElementById('note-text').className = isNight
+        ? 'text-xs sm:text-sm text-slate-400 leading-relaxed'
+        : 'text-xs sm:text-sm text-slate-700 leading-relaxed';
+
+      document.getElementById('portal-footer').className = isNight
+        ? 'w-full border-t border-slate-800/80 py-6 text-center'
+        : 'w-full border-t border-stone-200 py-6 text-center';
+
+      document.getElementById('footer-text').className = isNight
+        ? 'text-xs text-slate-500'
+        : 'text-xs text-slate-500';
+
+      renderGames();
+    }
+
+    document.getElementById('btn-toggle-theme').addEventListener('click', () => {
+      currentTheme = currentTheme === 'night' ? 'light' : 'night';
+      try {
+        localStorage.setItem('flintyboat_portal_theme', currentTheme);
+      } catch (_) {}
+      applyTheme();
+    });
+
+    window.addEventListener('DOMContentLoaded', applyTheme);
+  </script>
+</body>
+</html>
